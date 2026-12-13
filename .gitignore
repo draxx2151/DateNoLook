@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+server/dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets (keep example templates)
+.env
+.env.*
+server/.env
+server/.env.*
+!.env.example
+!server/.env.example
+
+# Local databases, logs & temporary files
+*.db
+*.sqlite
+*.sqlite3
+*.tmp
+*.temp
+*.bak
+logs/
+*.log
+npm-debug.log*
+.vite/
+.cache/
+tmp/
+
+# IDE & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+

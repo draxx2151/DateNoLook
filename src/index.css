@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warm White & Surface Neutrals */
+  --color-warm-white: #fcf9f6;
+  --color-warm-cream: #f6f0ec;
+  --color-surface: #ffffff;
+
+  /* Lavender Primary Scale */
+  --color-lavender-50: #f8f5fd;
+  --color-lavender-100: #efe9fa;
+  --color-lavender-200: #dfd2f4;
+  --color-lavender-300: #c7b0ec;
+  --color-lavender-400: #aa8ae0;
+  --color-lavender-500: #8d68cf;
+  --color-lavender-600: #754fb8;
+  --color-lavender-700: #5d3c97;
+  --color-lavender-800: #462c74;
+  --color-lavender-900: #301d52;
+
+  /* Blush Pink Accent Scale */
+  --color-blush-50: #fff6f9;
+  --color-blush-100: #fdeaf1;
+  --color-blush-200: #f9d4e2;
+  --color-blush-300: #f2b2ca;
+  --color-blush-400: #e587a9;
+  --color-blush-500: #d5628c;
+
+  /* Plum-tinted Ink Neutrals */
+  --color-ink-900: #221c2c;
+  --color-ink-700: #443b54;
+  --color-ink-500: #706680;
+  --color-ink-400: #988ea8;
+  --color-ink-300: #c4bcd1;
+  --color-ink-200: #e7e1ee;
+  --color-ink-100: #f3eff7;
+
+  /* Typography */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Border Radii */
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
+
+  /* Soft Lavender-tinted Shadows */
+  --shadow-soft: 0 12px 36px -12px rgba(117, 79, 184, 0.11), 0 4px 14px -4px rgba(34, 28, 44, 0.04);
+  --shadow-lift: 0 22px 54px -14px rgba(117, 79, 184, 0.18), 0 8px 22px -6px rgba(229, 135, 169, 0.12);
+  --shadow-pill: 0 8px 24px -6px rgba(141, 104, 207, 0.28);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-warm-white);
+    color: var(--color-ink-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(223, 210, 244, 0.38) 0%, transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(249, 212, 226, 0.34) 0%, transparent 38%),
+      radial-gradient(circle at 50% 88%, rgba(239, 233, 250, 0.32) 0%, transparent 46%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lavender-500);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .gradient-editorial {
+    background: linear-gradient(135deg, #f8f5fd 0%, #fcf9f6 52%, #fff6f9 100%);
+  }
+
+  .gradient-lavender-blush {
+    background: linear-gradient(135deg, #8d68cf 0%, #c183c8 55%, #e587a9 100%);
+  }
+}

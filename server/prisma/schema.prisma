@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+enum VerificationMethod {
+  EMAIL_OTP
+  COLLEGE_ID
+  CAMPUS_SSO
+}
+
+enum VerificationStatus {
+  OTP_SENT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+model Campus {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique @db.VarChar(32)
+  slug      String   @unique @db.VarChar(80)
+  name      String   @db.VarChar(160)
+  shortName String   @db.VarChar(60)
+  city      String   @db.VarChar(120)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  emailDomains  CampusEmailDomain[]
+  users         User[]
+  verifications StudentVerification[]
+
+  @@index([isActive])
+  @@map("campuses")
+}
+
+model CampusEmailDomain {
+  id            String   @id @default(uuid()) @db.Uuid
+  campusId      String   @db.Uuid
+  domain        String   @unique @db.VarChar(120)
+  allowsAutoOtp Boolean  @default(true)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([campusId, isActive])
+  @@map("campus_email_domains")
+}
+
+/// Protected account & verification identity boundary.
+/// Public dating attributes will live in a separate `profiles` table in Phase 7C.
+model User {
+  id               String        @id @default(uuid()) @db.Uuid
+  campusId         String        @db.Uuid
+  fullName         String        @db.VarChar(120)
+  email            String        @unique @db.VarChar(255)
+  passwordHash     String
+  accountStatus    AccountStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt  DateTime?     @db.Timestamptz(6)
+  campusVerifiedAt DateTime?     @db.Timestamptz(6)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
+  deletedAt        DateTime?     @db.Timestamptz(6)
+
+  campus        Campus                @relation(fields: [campusId], references: [id])
+  verifications StudentVerification[]
+  sessions      Session[]
+
+  @@index([campusId, accountStatus])
+  @@map("users")
+}
+
+model StudentVerification {
+  id           String             @id @default(uuid()) @db.Uuid
+  userId       String             @db.Uuid
+  campusId     String             @db.Uuid
+  method       VerificationMethod @default(EMAIL_OTP)
+  status       VerificationStatus @default(OTP_SENT)
+  otpHash      String?            @db.VarChar(128)
+  otpExpiresAt DateTime?          @db.Timestamptz(6)
+  otpAttempts  Int                @default(0)
+  lastSentAt   DateTime?          @db.Timestamptz(6)
+  consumedAt   DateTime?          @db.Timestamptz(6)
+  verifiedAt   DateTime?          @db.Timestamptz(6)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @db.Timestamptz(6)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([campusId, status])
+  @@map("student_verifications")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime  @db.Timestamptz(6)
+  revokedAt DateTime? @db.Timestamptz(6)
+  userAgent String?   @db.VarChar(255)
+  ipHash    String?   @db.VarChar(64)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@map("sessions")
+}
